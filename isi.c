@@ -54,7 +54,7 @@ enum { A_NADA, A_NUEVO, A_ABRIR, A_GUARDAR, A_COMO, A_CIFRAR, A_DESCIFRAR, A_SAL
 	A_DESH, A_REH, A_CORTAR, A_COPIAR, A_PEGAR, A_TODO, A_DUP, A_BORRALIN, A_VACIAS,
 	A_BUSCAR, A_SIG, A_ANT, A_REEMPL, A_IRA, A_NUM, A_TABLA, A_FILA, A_COL,
 	A_QFILA, A_QCOL, A_ATAJOS, A_ACERCA, A_CSV, A_IDIOMA,
-	A_RESALTA, A_AUTO, A_DESACT, A_REACT, A_LISTA, A_ABRIRCSV, A_ORDAZ, A_ORDZA, A_FILTRAR, A_SINFILTROS };
+	A_RESALTA, A_AUTO, A_DESACT, A_REACT, A_LISTA, A_ABRIRCSV, A_ORDAZ, A_ORDZA, A_FILTRAR, A_SINFILTROS, A_AJUSTE };
 
 typedef struct { char *s; int n, c; } Lin;
 typedef struct { char c[8]; unsigned char n, w, a; } Celda;
@@ -65,9 +65,9 @@ typedef struct { char **c, *bl; size_t bu, bc; int f, fc, k, kc, e, y0, y1, viva
 #define CE(t, i, j) ((t)->c[(size_t)(i) * (t)->kc + (j)])
 
 static Lin *L, ob, clip, pg;
-static int nl, capl, cy, cx, px = -1, fy, fx, sel, ay, ax, arr;
+static int nl, capl, cy, cx, px = -1, fy, fs, fx, sel, ay, ax, arr;
 static int filas, cols, xs[NM + 1], gw, x0, th, tw, barra, pide, abierto = -1;
-static int numeros = 1, mod, solo, crlf, cif, grupo, prev, idi, resalta = 1, autoioc;
+static int numeros = 1, ajuste = 1, mod, solo, crlf, cif, grupo, prev, idi, resalta = 1, autoioc;
 static int mmx, mmw, mmn, rb, rx, ry, rs;
 static int sy1, sx1, sy2, sx2, hay;
 static Celda *pan, *ant;
@@ -107,7 +107,7 @@ static const Op m1[] = { {T_DESH, "Ctrl+Z", A_DESH}, {T_REH, "Ctrl+Y", A_REH}, {
 	{T_VACIAS, "Ctrl+K", A_VACIAS}, {0, 0, -1} };
 static const Op m2[] = { {T_BUSCARM, "Ctrl+F", A_BUSCAR}, {T_SIG, "F3", A_SIG}, {T_ANT, "S+F3", A_ANT},
 	{T_REEMPL, "Ctrl+R", A_REEMPL}, {T_IRA, "Ctrl+L", A_IRA}, {0, 0, -1} };
-static const Op m3[] = { {T_NUMEROS, "Ctrl+N", A_NUM}, {T_IDIOMA, "", A_IDIOMA}, {0, 0, -1} };
+static const Op m3[] = { {T_NUMEROS, "Ctrl+N", A_NUM}, {T_AJUSTE, "", A_AJUSTE}, {T_IDIOMA, "", A_IDIOMA}, {0, 0, -1} };
 static const Op m4[] = { {T_INSERTAR, "", A_TABLA}, {0, 0, 0}, {T_FILA, "", A_FILA},
 	{T_COL, "", A_COL}, {T_QFILA, "", A_QFILA}, {T_QCOL, "", A_QCOL}, {0, 0, 0},
 	{T_ORDAZ, "", A_ORDAZ}, {T_ORDZA, "", A_ORDZA}, {T_FILTRAR, "Alt+↓", A_FILTRAR},
@@ -763,6 +763,171 @@ static void medidas(void)
 		tw = 1;
 }
 
+static int envuelve(void)
+{
+	return ajuste && !hoja;
+}
+
+static int corte(int y, int i, int *col)
+{
+	int j, w, k, cc = 0, sp = -1, sc = 0;
+
+	while (i < L[y].n) {
+		j = mira(L[y].s, i, L[y].n, *col, &w, &k);
+		if (cc && cc + w > tw) {
+			if (k == ' ') {
+				*col += w;
+				return j;
+			}
+			if (k == '\t' || sp < 0)
+				return i;
+			*col = sc;
+			return sp;
+		}
+		cc += w;
+		*col += w;
+		i = j;
+		if (k == ' ' || k == '\t') {
+			sp = i;
+			sc = *col;
+		}
+	}
+	return i;
+}
+
+static int filavis(int y, int x, int *c)
+{
+	int i = 0, s, r = 0, ci = 0, col, cc = 0, j, w, k;
+
+	for (;;) {
+		col = ci;
+		s = corte(y, i, &col);
+		if (x < s || s >= L[y].n)
+			break;
+		i = s;
+		ci = col;
+		r++;
+	}
+	col = ci;
+	while (i < x && i < L[y].n) {
+		j = mira(L[y].s, i, L[y].n, col, &w, &k);
+		cc += w;
+		col += w;
+		i = j;
+	}
+	if (x >= L[y].n && cc >= tw) {
+		r++;
+		cc = 0;
+	}
+	if (cc >= tw)
+		cc = tw - 1;
+	if (c)
+		*c = cc;
+	return r;
+}
+
+static int filasde(int y)
+{
+	return filavis(y, L[y].n, 0) + 1;
+}
+
+static int bytevis(int y, int r, int want)
+{
+	int i = 0, s, fr = 0, ci = 0, col, cc = 0, j, w, k, p;
+
+	for (;;) {
+		col = ci;
+		s = corte(y, i, &col);
+		if (fr == r || s >= L[y].n)
+			break;
+		i = s;
+		ci = col;
+		fr++;
+	}
+	if (fr < r)
+		return L[y].n;
+	col = ci;
+	p = i;
+	while (i < s) {
+		j = mira(L[y].s, i, L[y].n, col, &w, &k);
+		if (cc + w > want)
+			return i;
+		cc += w;
+		col += w;
+		p = i;
+		i = j;
+	}
+	if (s < L[y].n)
+		return p;
+	return cc >= tw ? p : i;
+}
+
+static void baja(int *y, int *r, int n)
+{
+	while (n > 0 && (*r < filasde(*y) - 1 || *y < nl - 1)) {
+		if (++*r >= filasde(*y)) {
+			++*y;
+			*r = 0;
+		}
+		n--;
+	}
+	while (n < 0 && (*r > 0 || *y > 0)) {
+		if (--*r < 0) {
+			--*y;
+			*r = filasde(*y) - 1;
+		}
+		n++;
+	}
+}
+
+static int filacur(int *c)
+{
+	int y = fy, r = fs, n = 0, k = filavis(cy, cx, c);
+
+	while ((y < cy || (y == cy && r < k)) && n < th) {
+		baja(&y, &r, 1);
+		n++;
+	}
+	return n;
+}
+
+static int alfinal(void)
+{
+	int y = fy, r = fs;
+
+	baja(&y, &r, th - 1);
+	return y == nl - 1 && r == filasde(y) - 1;
+}
+
+static void ajustavis(void)
+{
+	int r, y, k, n;
+
+	fx = 0;
+	if (fy >= nl)
+		fy = nl - 1;
+	if (fy < 0)
+		fy = 0;
+	if (fs >= filasde(fy))
+		fs = filasde(fy) - 1;
+	if (fs < 0)
+		fs = 0;
+	r = filavis(cy, cx, 0);
+	if (cy < fy || (cy == fy && r < fs)) {
+		fy = cy;
+		fs = r;
+		return;
+	}
+	if (filacur(0) < th)
+		return;
+	y = cy;
+	k = r;
+	for (n = 0; n < th - 1; n++)
+		baja(&y, &k, -1);
+	fy = y;
+	fs = k;
+}
+
 static void ajusta(void)
 {
 	int c;
@@ -777,6 +942,10 @@ static void ajusta(void)
 		cy = 0;
 	if (cx > L[cy].n)
 		cx = L[cy].n;
+	if (envuelve()) {
+		ajustavis();
+		return;
+	}
 	c = colde(cy, cx);
 	if (fy > nl - th)
 		fy = nl - th > 0 ? nl - th : 0;
@@ -1028,14 +1197,34 @@ static int cambia(const char *s, int n, Lin *o, int activar)
 	return c;
 }
 
-static void pintalinea(int f, int y)
+static void pintalinea(int f, int y, int r)
 {
 	Lin *l = &L[y];
-	int i = 0, j, col = 0, w, c, x, a, k, ri = 0, rf = -1;
+	int i = 0, j, col = 0, w, c, x, a, k, ri = 0, rf = -1, fr = 0, cc = 0, rs = 0, re = 0, cl, ci = 0;
 
+	if (r >= 0) {
+		for (;;) {
+			cl = ci;
+			re = corte(y, rs, &cl);
+			if (fr == r || re >= l->n)
+				break;
+			rs = re;
+			ci = cl;
+			fr++;
+		}
+		if (fr < r)
+			rs = re = l->n;
+	}
 	while (i < l->n) {
 		j = mira(l->s, i, l->n, col, &w, &c);
-		x = col - fx;
+		if (r >= 0) {
+			if (i >= re)
+				return;
+			x = cc;
+			if (i >= rs)
+				cc += w;
+		} else
+			x = col - fx;
 		if (x >= tw)
 			return;
 		if (resalta && i >= rf) {
@@ -1046,6 +1235,11 @@ static void pintalinea(int f, int y)
 				rf = k;
 		}
 		a = ensel(y, i) ? SEL : resalta && i >= ri && i < rf ? IOC : NOR;
+		if (r >= 0 && i < rs) {
+			col += w;
+			i = j;
+			continue;
+		}
 		if (x < 0) {
 			for (k = 0; k < x + w; k++)
 				pon(f, x0 + k, " ", 1, 1, a);
@@ -1058,6 +1252,13 @@ static void pintalinea(int f, int y)
 		i = j;
 	}
 	x = col - fx;
+	if (r >= 0) {
+		if (re < l->n)
+			return;
+		x = fr < r ? 0 : cc;
+		if (x >= tw)
+			return;
+	}
 	if (ensel(y, l->n) && x >= 0 && x < tw)
 		pon(f, x0 + x, " ", 1, 1, SEL);
 }
@@ -1065,7 +1266,7 @@ static void pintalinea(int f, int y)
 static void pinta(void)
 {
 	static const Celda bl = { " ", 1, 1, NOR };
-	int i, y, gx, n;
+	int i, y, gx, n, ly, lr;
 	char nb[16];
 
 	medidas();
@@ -1104,19 +1305,23 @@ static void pinta(void)
 			;
 		pon(2, gx, i < NM ? "┼" : "┬", 3, 1, BOR);
 	}
-	for (i = 0; i < th; i++) {
+	for (i = 0, ly = fy, lr = envuelve() ? fs : 0; i < th; i++) {
 		y = 3 + i;
 		pon(y, 0, "│", 3, 1, BOR);
 		pon(y, cols - 1, "│", 3, 1, BOR);
 		if (numeros) {
 			pon(y, gx, "│", 3, 1, BOR);
-			if (fy + i < nl && !hoja) {
-				n = snprintf(nb, sizeof nb, "%d", fy + i + 1);
-				texto(y, 1 + (gw - n + 1) / 2, nb, fy + i == cy ? NUMA : NUM, gw);
+			if (ly < nl && !hoja && !lr) {
+				n = snprintf(nb, sizeof nb, "%d", ly + 1);
+				texto(y, 1 + (gw - n + 1) / 2, nb, ly == cy ? NUMA : NUM, gw);
 			}
 		}
-		if (fy + i < nl && !hoja)
-			pintalinea(y, fy + i);
+		if (ly < nl && !hoja)
+			pintalinea(y, ly, envuelve() ? lr : -1);
+		if (envuelve() && ly < nl && ++lr < filasde(ly))
+			continue;
+		ly++;
+		lr = 0;
 	}
 	if (hoja)
 		pintahoja();
@@ -1377,7 +1582,7 @@ static void vacio(void)
 	while (nl)
 		free(L[--nl].s);
 	hueco(0, 1);
-	cy = cx = fy = fx = sel = mod = crlf = 0;
+	cy = cx = fy = fs = fx = sel = mod = crlf = 0;
 	px = -1;
 	suelta(pd, &nd);
 	suelta(pr, &nr);
@@ -3390,7 +3595,7 @@ static const char *clave_de(const Op *o)
 {
 	static char b[64];
 	char k[48];
-	int on = o->a == A_NUM ? numeros : o->a == A_RESALTA ? resalta : o->a == A_AUTO ? autoioc : -1;
+	int on = o->a == A_NUM ? numeros : o->a == A_AJUSTE ? ajuste : o->a == A_RESALTA ? resalta : o->a == A_AUTO ? autoioc : -1;
 
 	if (!strncmp(o->k, "S+", 2))
 		snprintf(k, sizeof k, "%s+%s", tx(T_MAY), o->k + 2);
@@ -3542,6 +3747,16 @@ static void palabra(int d)
 
 static void vert(int d)
 {
+	int r, c;
+
+	if (envuelve()) {
+		r = filavis(cy, cx, &c);
+		if (px < 0)
+			px = c;
+		baja(&cy, &r, d);
+		cx = bytevis(cy, r, px);
+		return;
+	}
 	if (px < 0)
 		px = colde(cy, cx);
 	cy += d;
@@ -3613,7 +3828,17 @@ static void mueve(int b, int m)
 
 static void posiciona(int r, int c)
 {
-	int y = fy + r - 3;
+	int y = fy + r - 3, k = fs;
+
+	if (envuelve()) {
+		y = fy;
+		baja(&y, &k, r < 3 ? -1 : r >= 3 + th ? th : r - 3);
+		c -= x0;
+		cy = y;
+		cx = bytevis(y, k, c < 0 ? 0 : c);
+		px = -1;
+		return;
+	}
 
 	if (r < 3)
 		y = fy - 1;
@@ -3685,10 +3910,29 @@ static void inserta(const char *s, int n)
 
 static void raton(void)
 {
-	int b = rb & ~28, i, d;
+	int b = rb & ~28, i, d, r, c, y, k;
 
 	if (hoja && ry >= 3 && ry < 3 + th) {
 		ratonhoja();
+		return;
+	}
+	if ((b == 64 || b == 65) && envuelve()) {
+		for (i = 0; i < 3 && (b == 64 || !alfinal()); i++)
+			baja(&fy, &fs, b == 64 ? -1 : 1);
+		r = filavis(cy, cx, &c);
+		if (px < 0)
+			px = c;
+		y = fy;
+		k = fs;
+		if (cy < fy || (cy == fy && r < fs)) {
+			cy = fy;
+			r = fs;
+		} else if (filacur(0) >= th) {
+			baja(&y, &k, th - 1);
+			cy = y;
+			r = k;
+		}
+		cx = bytevis(cy, r, px);
 		return;
 	}
 	if (b == 64 || b == 65) {
@@ -5988,6 +6232,8 @@ static void cargaconf(void)
 					}
 			} else if (!strncmp(l, "numeros=", 8))
 				numeros = l[8] == '1';
+			else if (!strncmp(l, "ajuste=", 7))
+				ajuste = l[7] == '1';
 			else if (!strncmp(l, "resaltar=", 9))
 				resalta = l[9] == '1';
 			else if (!strncmp(l, "auto=", 5))
@@ -6006,7 +6252,7 @@ static void guardaconf(void)
 
 	if (!confruta(b, sizeof b, 1) || !(f = fopen(b, "w")))
 		return;
-	fprintf(f, "idioma=%s\nnumeros=%d\nresaltar=%d\nauto=%d\n", idiomas[idi].cod, numeros, resalta, autoioc);
+	fprintf(f, "idioma=%s\nnumeros=%d\najuste=%d\nresaltar=%d\nauto=%d\n", idiomas[idi].cod, numeros, ajuste, resalta, autoioc);
 	fclose(f);
 }
 
@@ -6189,9 +6435,11 @@ static void haz(int a)
 			cx = 0;
 			sel = 0;
 			fy = cy - th / 2 > 0 ? cy - th / 2 : 0;
+			fs = 0;
 		}
 		break;
 	case A_NUM: numeros ^= 1; guardaconf(); break;
+	case A_AJUSTE: ajuste ^= 1; px = -1; fs = 0; guardaconf(); break;
 	case A_TABLA: nuevatabla(); break;
 	case A_CSV: importa(); break;
 	case A_IDIOMA: eligeidioma(); break;
@@ -6362,7 +6610,7 @@ int main(int argc, char **argv)
 	struct sigaction sa;
 	struct stat st;
 	char *f = 0, *c;
-	int i, k, ms, ya = 0, linea = 0;
+	int i, k, ms, ya = 0, linea = 0, vr = 0, vc = 0;
 
 	cargaconf();
 	for (i = 1; i < argc; i++) {
@@ -6418,6 +6666,7 @@ int main(int argc, char **argv)
 		cy = linea > nl ? nl - 1 : linea - 1;
 		medidas();
 		fy = cy - th / 2 > 0 ? cy - th / 2 : 0;
+		fs = 0;
 	}
 	if (solo)
 		avisa("%s", tx(T_SOLOM));
@@ -6426,7 +6675,10 @@ int main(int argc, char **argv)
 		medidas();
 		ajusta();
 		pinta();
-		vuelca(cols < 40 || filas < 8 ? -1 : hoja ? hcy : 3 + cy - fy, hoja ? hcx : x0 + colde(cy, cx) - fx);
+		if (envuelve())
+			vr = filacur(&vc);
+		vuelca(cols < 40 || filas < 8 ? -1 : hoja ? hcy : envuelve() ? 3 + vr : 3 + cy - fy,
+			hoja ? hcx : envuelve() ? x0 + vc : x0 + colde(cy, cx) - fx);
 		ms = -1;
 		if (aviso[0]) {
 			ms = (int)(avt + 60 - time(0)) * 1000;

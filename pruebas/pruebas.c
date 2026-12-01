@@ -489,6 +489,91 @@ static void pruebas_busqueda(void)
 	qb[0] = 0;
 }
 
+static int cortes(const char *txt, int ancho, const char *esp)
+{
+	Lin t = { 0 }, *gl = L;
+	int gn = nl, gt = tw, x = 0, col = 0, s, k = 0;
+	char b[256];
+
+	adds(&t, txt);
+	L = &t;
+	nl = 1;
+	tw = ancho;
+	b[0] = 0;
+	while (x < t.n && k < 200) {
+		s = corte(0, x, &col);
+		k += snprintf(b + k, sizeof b - k, "%s%.*s", k ? "|" : "", s - x, t.s + x);
+		x = s;
+	}
+	s = !strcmp(b, esp);
+	if (!s)
+		printf("  cortes(\"%s\", %d) sale \"%s\"\n", txt, ancho, b);
+	free(t.s);
+	L = gl;
+	nl = gn;
+	tw = gt;
+	return s;
+}
+
+static void pruebas_ajuste(void)
+{
+	static const char *pz[] = { "a", "hola", "palabra", "ñandú", "中文", "测试字符", "🙂", "🙂🙂", " ", "  ", "x", "larguísimapalabrasinespacios" };
+	Lin t = { 0 }, *gl = L;
+	int gn = nl, gt = tw, ga = ajuste, gh = hoja, n, i, x, r, c, r2, c2, y, w, f, s, col, mal[5] = { 0 };
+
+	L = &t;
+	nl = 1;
+	ajuste = 1;
+	hoja = 0;
+	srand(20261201);
+	for (n = 0; n < 3000; n++) {
+		t.n = 0;
+		for (i = rand() % 40; i > 0; i--)
+			adds(&t, pz[rand() % (sizeof pz / sizeof *pz)]);
+		tw = 1 + rand() % 40;
+		f = filasde(0);
+		for (x = 0, r2 = 0; x <= t.n; x = x < t.n ? mira(t.s, x, t.n, 0, &w, &c) : x + 1) {
+			r = filavis(0, x, &c);
+			if (r < 0 || r >= f || c < 0 || c >= tw)
+				mal[0]++;
+			if (r < r2)
+				mal[1]++;
+			r2 = r;
+			y = bytevis(0, r, c);
+			if (filavis(0, y, &c2) != r || c2 > c)
+				mal[3]++;
+		}
+		for (r = 0; r < f; r++)
+			for (c = 0; c < tw; c++)
+				if (filavis(0, bytevis(0, r, c), 0) != r)
+					mal[2]++;
+		for (x = 0, i = 0, col = 0; x < t.n && i <= t.n; i++) {
+			s = corte(0, x, &col);
+			if (s <= x)
+				break;
+			x = s;
+		}
+		if (x != t.n)
+			mal[4]++;
+	}
+	ok(cortes("hola mundo cruel", 8, "hola |mundo |cruel"), "ajuste: corta por palabras");
+	ok(cortes("hola mundo cruel", 10, "hola mundo |cruel"), "ajuste: el espacio del borde se queda colgando");
+	ok(cortes("abcdefghij", 4, "abcd|efgh|ij"), "ajuste: una palabra más larga que la pantalla se parte");
+	ok(cortes("中文字符", 5, "中文|字符"), "ajuste: un carácter ancho no se parte por la mitad");
+	ok(cortes("a 🙂🙂🙂", 5, "a |🙂🙂|🙂"), "ajuste: los emojis bajan enteros");
+	ok(!mal[0], "ajuste: el cursor nunca sale de la pantalla");
+	ok(!mal[1], "ajuste: las filas no van hacia atrás");
+	ok(!mal[2], "ajuste: un clic en cualquier celda cae en esa fila");
+	ok(!mal[3], "ajuste: ir a la pantalla y volver no cambia de fila");
+	ok(!mal[4], "ajuste: los cortes cubren la línea entera");
+	free(t.s);
+	L = gl;
+	nl = gn;
+	tw = gt;
+	ajuste = ga;
+	hoja = gh;
+}
+
 int main(int argc, char **argv)
 {
 	if (argc > 1)
@@ -501,6 +586,7 @@ int main(int argc, char **argv)
 	pruebas_idiomas();
 	pruebas_binario();
 	pruebas_busqueda();
+	pruebas_ajuste();
 	printf("%d pruebas, %d fallos\n", hechas, falladas);
 	return falladas != 0;
 }
