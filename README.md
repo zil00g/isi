@@ -64,6 +64,14 @@ Es un binario estático, no usa las bibliotecas del sistema y por eso no depende
 
 Al instalar el paquete, isi queda disponible como alternativa de `editor` con prioridad baja, así que no cambia el que ya se tenga. Para elegirlo se usa `sudo update-alternatives --config editor`.
 
+En Arch Linux se descarga `isi-1.0.4-1-x86_64.pkg.tar.zst` de la misma página y desde la carpeta de descarga se ejecuta:
+
+```sh
+sudo pacman -U isi-1.0.4-1-x86_64.pkg.tar.zst
+```
+
+Para desinstalarlo se usa `sudo pacman -R isi`. Este paquete es solo para equipos de 64 bits.
+
 ## Primeros pasos
 
 Para abrir un fichero se ejecuta desde la terminal:

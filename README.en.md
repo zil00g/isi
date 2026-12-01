@@ -66,6 +66,14 @@ It is a static binary. It does not use the system libraries, so it does not depe
 
 When the package is installed, isi becomes an alternative for `editor` with low priority, so it does not replace the one you already have. To choose it use `sudo update-alternatives --config editor`.
 
+On Arch Linux download `isi-1.0.4-1-x86_64.pkg.tar.zst` from the same page and from the download folder run:
+
+```sh
+sudo pacman -U isi-1.0.4-1-x86_64.pkg.tar.zst
+```
+
+To uninstall it use `sudo pacman -R isi`. This package is only for 64-bit computers.
+
 ## Getting started
 
 To open a file run from the terminal:
