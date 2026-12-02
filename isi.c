@@ -32,7 +32,7 @@
 #include "monocypher.h"
 #include "idiomas.h"
 
-#define VERSION "1.0.4"
+#define VERSION "1.1.0"
 #define TABU 4
 #define MAXC 256
 #define GRANDE 400
@@ -1680,6 +1680,7 @@ static int respaldo(const char *real, char *b, int n)
 	const char *x = getenv("XDG_CACHE_HOME"), *h = getenv("HOME");
 	char t[16384];
 	ssize_t r;
+	size_t l;
 	int i, o, e = 0;
 
 	if (x && x[0] == '/')
@@ -1691,7 +1692,9 @@ static int respaldo(const char *real, char *b, int n)
 	mkdir(b, 0700);
 	strncat(b, "/isi", n - strlen(b) - 1);
 	mkdir(b, 0700);
-	snprintf(b + strlen(b), n - strlen(b), "/%s.XXXXXX", base(real));
+	l = strlen(b);
+	if ((size_t)snprintf(b + l, n - l, "/%s.XXXXXX", base(real)) >= n - l)
+		return 0;
 	if ((i = open(real, O_RDONLY | O_CLOEXEC)) < 0)
 		return 0;
 	if ((o = mkstemp(b)) < 0) {
@@ -2330,7 +2333,7 @@ static int eligeexplora(Explora *x, char *p, size_t np, char *vie, char *out)
 		return sirve(p, out) ? 1 : -1;
 	}
 	if (!strcmp(x->e[x->s].n, ".."))
-		snprintf(vie, 256, "%s", base(x->dir));
+		snprintf(vie, 256, "%.255s", base(x->dir));
 	else
 		vie[0] = 0;
 	return 0;
@@ -2398,7 +2401,7 @@ static int explora(int g, int tit, char *out)
 				x.nom[i ? i - 1 : 0] = 0;
 				continue;
 			}
-			snprintf(vie, sizeof vie, "%s", base(x.dir));
+			snprintf(vie, sizeof vie, "%.255s", base(x.dir));
 			snprintf(p, sizeof p, "%s/..", x.dir);
 		} else if (k == 13 || act) {
 			if ((i = eligeexplora(&x, p, sizeof p, vie, out)) < 0)

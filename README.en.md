@@ -43,18 +43,18 @@ Download the `.deb` for your machine from the [releases](https://github.com/zil0
 
 | Package | For |
 |---|---|
-| `isi_1.0.4_amd64.deb` | 64-bit PCs and laptops |
-| `isi_1.0.4_i386.deb` | Old 32-bit PCs |
-| `isi_1.0.4_arm64.deb` | Raspberry Pi 3, 4 and 5 with a 64-bit system |
-| `isi_1.0.4_armhf.deb` | Raspberry Pi with 32-bit Raspberry Pi OS |
+| `isi_1.1.0_amd64.deb` | 64-bit PCs and laptops |
+| `isi_1.1.0_i386.deb` | Old 32-bit PCs |
+| `isi_1.1.0_arm64.deb` | Raspberry Pi 3, 4 and 5 with a 64-bit system |
+| `isi_1.1.0_armhf.deb` | Raspberry Pi with 32-bit Raspberry Pi OS |
 
 From the download folder run:
 
 ```sh
-sudo apt install ./isi_1.0.4_amd64.deb
+sudo apt install ./isi_1.1.0_amd64.deb
 ```
 
-`sudo dpkg -i isi_1.0.4_amd64.deb` works too. To uninstall it use `sudo apt remove isi`.
+`sudo dpkg -i isi_1.1.0_amd64.deb` works too. To uninstall it use `sudo apt remove isi`.
 
 Each release page lists the SHA-256 sums of every file. To check that the download is intact, also download `SHA256SUMS` and in the same folder run:
 
@@ -66,10 +66,10 @@ It is a static binary. It does not use the system libraries, so it does not depe
 
 When the package is installed, isi becomes an alternative for `editor` with low priority, so it does not replace the one you already have. To choose it use `sudo update-alternatives --config editor`.
 
-On Arch Linux download `isi-1.0.4-1-x86_64.pkg.tar.zst` from the same page and from the download folder run:
+On Arch Linux download `isi-1.1.0-1-x86_64.pkg.tar.zst` from the same page and from the download folder run:
 
 ```sh
-sudo pacman -U isi-1.0.4-1-x86_64.pkg.tar.zst
+sudo pacman -U isi-1.1.0-1-x86_64.pkg.tar.zst
 ```
 
 To uninstall it use `sudo pacman -R isi`. This package is only for 64-bit computers.

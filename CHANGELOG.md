@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.1.0 (02-12-2026)
+
+- Ajuste de línea. Las líneas largas se parten en pantalla por palabras
+  en vez de salirse por la derecha. Viene activado y se quita en
+  Ver → Ajuste de línea. En el modo tabla no se aplica.
+- Arreglados tres avisos del compilador. Uno podía cortar el nombre de
+  la copia de seguridad en `~/.cache/isi` si la ruta era muy larga.
+
 ## 1.0.4 (27-11-2026)
 
 - Si guardas un fichero cifrado con otro nombre, isi te pide la
