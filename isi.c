@@ -404,9 +404,9 @@ static void tamano(void)
 	}
 	filas = w.ws_row;
 	cols = w.ws_col;
-	pan = re(pan, filas * cols * sizeof *pan);
-	ant = re(ant, filas * cols * sizeof *ant);
-	memset(ant, 0xFF, filas * cols * sizeof *ant);
+	pan = re(pan, (size_t)filas * cols * sizeof *pan);
+	ant = re(ant, (size_t)filas * cols * sizeof *ant);
+	memset(ant, 0xFF, (size_t)filas * cols * sizeof *ant);
 	salida("\033[2J", 4);
 }
 
@@ -1377,7 +1377,7 @@ static void vuelca(int y, int x)
 	if (y >= 0)
 		addf(&ob, "\033[%d;%dH\033[?25h", y + 1, x + 1);
 	salida(ob.s, ob.n);
-	memcpy(ant, pan, filas * cols * sizeof *pan);
+	memcpy(ant, pan, (size_t)filas * cols * sizeof *pan);
 }
 
 static void hueco(int y, int k)
