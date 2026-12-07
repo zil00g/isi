@@ -41,18 +41,18 @@ Se descarga el `.deb` correspondiente al equipo desde la página de [versiones](
 
 | Paquete | Para |
 |---|---|
-| `isi_1.1.0_amd64.deb` | PC y portátiles de 64 bits |
-| `isi_1.1.0_i386.deb` | PC antiguos de 32 bits |
-| `isi_1.1.0_arm64.deb` | Raspberry Pi 3, 4 y 5 con sistema de 64 bits |
-| `isi_1.1.0_armhf.deb` | Raspberry Pi con Raspberry Pi OS de 32 bits |
+| `isi_1.1.1_amd64.deb` | PC y portátiles de 64 bits |
+| `isi_1.1.1_i386.deb` | PC antiguos de 32 bits |
+| `isi_1.1.1_arm64.deb` | Raspberry Pi 3, 4 y 5 con sistema de 64 bits |
+| `isi_1.1.1_armhf.deb` | Raspberry Pi con Raspberry Pi OS de 32 bits |
 
 Desde la carpeta de descarga se ejecuta:
 
 ```sh
-sudo apt install ./isi_1.1.0_amd64.deb
+sudo apt install ./isi_1.1.1_amd64.deb
 ```
 
-También vale `sudo dpkg -i isi_1.1.0_amd64.deb`. Para desinstalarlo se usa `sudo apt remove isi`.
+También vale `sudo dpkg -i isi_1.1.1_amd64.deb`. Para desinstalarlo se usa `sudo apt remove isi`.
 
 En la página de cada versión están las sumas SHA-256 de todos los ficheros. Para comprobar que la descarga está bien se baja también `SHA256SUMS` y en la misma carpeta se ejecuta:
 
@@ -64,10 +64,10 @@ Es un binario estático, no usa las bibliotecas del sistema y por eso no depende
 
 Al instalar el paquete, isi queda disponible como alternativa de `editor` con prioridad baja, así que no cambia el que ya se tenga. Para elegirlo se usa `sudo update-alternatives --config editor`.
 
-En Arch Linux se descarga `isi-1.1.0-1-x86_64.pkg.tar.zst` de la misma página y desde la carpeta de descarga se ejecuta:
+En Arch Linux se descarga `isi-1.1.1-1-x86_64.pkg.tar.zst` de la misma página y desde la carpeta de descarga se ejecuta:
 
 ```sh
-sudo pacman -U isi-1.1.0-1-x86_64.pkg.tar.zst
+sudo pacman -U isi-1.1.1-1-x86_64.pkg.tar.zst
 ```
 
 Para desinstalarlo se usa `sudo pacman -R isi`. Este paquete es solo para equipos de 64 bits.

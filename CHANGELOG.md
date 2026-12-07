@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.1.1 (07-12-2026)
+
+- Arreglado un desbordamiento al calcular el tamaño de la pantalla. En un
+  terminal enorme el número de celdas no cabía en un entero y se
+  reservaba menos memoria de la que hacía falta.
+
 ## 1.1.0 (02-12-2026)
 
 - Ajuste de línea. Las líneas largas se parten en pantalla por palabras

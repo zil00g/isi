@@ -32,7 +32,7 @@
 #include "monocypher.h"
 #include "idiomas.h"
 
-#define VERSION "1.1.0"
+#define VERSION "1.1.1"
 #define TABU 4
 #define MAXC 256
 #define GRANDE 400
@@ -1267,11 +1267,12 @@ static void pinta(void)
 {
 	static const Celda bl = { " ", 1, 1, NOR };
 	int i, y, gx, n, ly, lr;
+	size_t k;
 	char nb[16];
 
 	medidas();
-	for (i = 0; i < filas * cols; i++)
-		pan[i] = bl;
+	for (k = 0; k < (size_t)filas * cols; k++)
+		pan[k] = bl;
 	if (cols < 40 || filas < 8) {
 		texto(0, 0, tx(T_PEQUENA), NOR, cols);
 		return;
