@@ -14,7 +14,7 @@ Editor de texto para la terminal pensado para quien trabaja en ciberseguridad. A
 
 ![Filtrar una timeline por red con isi](capturas/principal.gif)
 
-La idea viene del trabajo diario en un CSIRT. Para revisar una timeline o preparar un informe se acaba saltando entre un editor, una hoja de cálculo y scripts sueltos para desactivar los IOCs. isi junta todo eso en un solo programa que corre en cualquier terminal.
+La idea nace de mi experiencia en respuesta a incidentes. Para revisar una timeline o preparar un informe se acaba saltando entre un editor, una hoja de cálculo y scripts sueltos para desactivar los IOCs. isi junta todo eso en un solo programa que corre en cualquier terminal.
 
 Los ficheros de texto y los CSV se manejan de forma sencilla, con atajos de teclado o desde los menús, usando el ratón o el tabulador.
 
