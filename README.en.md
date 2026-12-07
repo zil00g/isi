@@ -16,7 +16,7 @@ A terminal text editor made for people who work in cybersecurity. It opens CSV f
 
 The animations show the Spanish interface. isi starts in the language of your system.
 
-The idea comes from daily work in a CSIRT. Reviewing a timeline or writing a report means jumping between an editor, a spreadsheet and small scripts to defang IOCs. isi puts all of that in one program that runs in any terminal.
+The idea comes from my experience in incident response. Reviewing a timeline or writing a report means jumping between an editor, a spreadsheet and small scripts to defang IOCs. isi puts all of that in one program that runs in any terminal.
 
 Text files and CSV files are easy to handle, with keyboard shortcuts or from the menus, using the mouse or the Tab key.
 
