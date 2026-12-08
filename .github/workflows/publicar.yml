@@ -28,15 +28,15 @@ jobs:
             arch: armhf
             estatico: -static
     steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-qemu-action@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - name: Compilar y empaquetar
         run: |
           export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
           docker run --rm --platform ${{ matrix.plataforma }} -e SOURCE_DATE_EPOCH -v "$PWD":/src -w /src \
             alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc \
             sh paquete/compilar.sh ${{ matrix.arch }} ${{ matrix.estatico }}
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: isi-${{ matrix.arch }}
           path: dist/*
@@ -46,7 +46,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           merge-multiple: true
@@ -68,5 +68,7 @@ jobs:
             echo '```'
             echo
             echo 'Descarga también `SHA256SUMS` y, en la misma carpeta, ejecuta `sha256sum -c SHA256SUMS --ignore-missing`. Tiene que decir "La suma coincide" (o "OK") en cada fichero.'
+            echo
+            echo 'Para comprobar la firma, descarga también `SHA256SUMS.asc` y ejecuta `gpg --verify SHA256SUMS.asc SHA256SUMS`.'
           } > notas.md
           gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" --title "isi ${GITHUB_REF_NAME#v}" --notes-file notas.md
