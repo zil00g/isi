@@ -1,0 +1,29 @@
+Source: isi
+Section: editors
+Maintainer: zil00g <zil00g@protonmail.com>
+Build-Depends:
+ debhelper-compat (= 14),
+ dh-sequence-single-binary,
+ libmonocypher4-dev,
+ pkgconf,
+Standards-Version: 4.7.4
+Homepage: https://github.com/zil00g/isi
+Vcs-Git: https://salsa.debian.org/zil00g/isi.git
+Vcs-Browser: https://salsa.debian.org/zil00g/isi
+
+Package: isi
+Architecture: any
+Recommends:
+ wl-clipboard | xclip | xsel,
+Description: terminal text editor with menus, tables and encryption
+ isi is a text editor for the terminal. It has drop-down menus that
+ work with the mouse or the Tab key. Tables realign themselves while you
+ type. It can import CSV files and encrypt files with XChaCha20-Poly1305
+ and Argon2id.
+ .
+ It highlights indicators of compromise like domains, IPs, URLs, hashes
+ and executables. It can also defang or refang them. This helps when
+ working with malware and incident reports.
+ .
+ The interface is in 23 languages. It follows the system language and
+ falls back to Spanish.

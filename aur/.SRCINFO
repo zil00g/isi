@@ -1,0 +1,19 @@
+pkgbase = isi
+	pkgdesc = Terminal text editor with menus, tables and encryption
+	pkgver = 1.1.1
+	pkgrel = 1
+	url = https://github.com/zil00g/isi
+	arch = x86_64
+	arch = i686
+	arch = aarch64
+	arch = armv7h
+	license = GPL-3.0-or-later
+	depends = glibc
+	depends = monocypher>=4
+	optdepends = wl-clipboard: copy and paste on Wayland
+	optdepends = xclip: copy and paste on X11
+	optdepends = xsel: copy and paste on X11
+	source = isi-1.1.1.tar.gz::https://github.com/zil00g/isi/archive/v1.1.1.tar.gz
+	sha256sums = d6129a1872eeabec787e1204d68b9659d51bdbade7aa5a3b66f26bbf3887847b
+
+pkgname = isi

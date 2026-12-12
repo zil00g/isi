@@ -1,0 +1,8 @@
+Version: 5
+
+Template: Github
+Owner: zil00g
+Project: isi
+Repacksuffix: +ds
+Dversionmangle: auto
+Compression: xz

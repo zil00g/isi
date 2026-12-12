@@ -1,0 +1,6 @@
+Name: editor
+Link: /usr/bin/editor
+Alternative: /usr/bin/isi
+Dependents:
+  /usr/share/man/man1/editor.1.gz editor.1.gz /usr/share/man/man1/isi.1.gz
+Priority: 20

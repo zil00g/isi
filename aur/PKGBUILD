@@ -1,0 +1,34 @@
+# Maintainer: zil00g <zil00g at protonmail dot com>
+pkgname=isi
+pkgver=1.1.1
+pkgrel=1
+pkgdesc='Terminal text editor with menus, tables and encryption'
+arch=('x86_64' 'i686' 'aarch64' 'armv7h')
+url='https://github.com/zil00g/isi'
+license=('GPL-3.0-or-later')
+depends=('glibc' 'monocypher>=4')
+optdepends=('wl-clipboard: copy and paste on Wayland'
+            'xclip: copy and paste on X11'
+            'xsel: copy and paste on X11')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/zil00g/isi/archive/v$pkgver.tar.gz")
+sha256sums=('d6129a1872eeabec787e1204d68b9659d51bdbade7aa5a3b66f26bbf3887847b')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  rm -r monocypher
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  make MONOCYPHER=sistema CPPFLAGS="$CPPFLAGS"
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make MONOCYPHER=sistema CPPFLAGS="$CPPFLAGS" check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make MONOCYPHER=sistema DESTDIR="$pkgdir" PREFIX=/usr install
+}

@@ -1,0 +1,107 @@
+#!/usr/bin/python3
+import fcntl
+import os
+import pty
+import select
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import termios
+import time
+
+ISI = os.environ.get("ISI", "isi")
+CLAVE = "Prueba-de-isi-2026!"
+
+
+class Terminal:
+    def __init__(self, *args):
+        self.pid, self.fd = pty.fork()
+        if self.pid == 0:
+            os.environ.update(TERM="xterm-256color", LANG="C.UTF-8", LC_ALL="C.UTF-8")
+            os.execvp(ISI, [ISI, *args])
+        fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 30, 100, 0, 0))
+        self.salida = b""
+
+    def lee(self, segundos):
+        fin = time.time() + segundos
+        while time.time() < fin:
+            r, _, _ = select.select([self.fd], [], [], 0.1)
+            if r:
+                try:
+                    self.salida += os.read(self.fd, 65536)
+                except OSError:
+                    return
+
+    def espera(self, texto, segundos=20):
+        fin = time.time() + segundos
+        while time.time() < fin:
+            if texto.encode() in self.salida:
+                return True
+            self.lee(0.2)
+        return False
+
+    def escribe(self, texto, pausa=0.3):
+        os.write(self.fd, texto.encode())
+        self.lee(pausa)
+
+    def termina(self, segundos=10):
+        fin = time.time() + segundos
+        while time.time() < fin:
+            self.lee(0.1)
+            pid, estado = os.waitpid(self.pid, os.WNOHANG)
+            if pid:
+                return os.waitstatus_to_exitcode(estado)
+        os.kill(self.pid, 9)
+        os.waitpid(self.pid, 0)
+        return None
+
+
+fallos = 0
+
+
+def comprueba(cond, que):
+    global fallos
+    print(("ok    " if cond else "FALLO ") + que)
+    if not cond:
+        fallos += 1
+
+
+r = subprocess.run([ISI, "-v"], capture_output=True, text=True)
+comprueba(r.returncode == 0 and r.stdout.startswith("isi "), "isi -v")
+
+r = subprocess.run([ISI], stdin=subprocess.DEVNULL, capture_output=True)
+comprueba(r.returncode == 1, "sin terminal se niega a arrancar")
+
+tmp = tempfile.mkdtemp()
+try:
+    os.environ["HOME"] = tmp
+    os.environ.pop("XDG_CONFIG_HOME", None)
+    nuevo = os.path.join(tmp, "nuevo.txt")
+    t = Terminal(nuevo)
+    t.lee(1)
+    t.escribe("hola isi\rvisita http://evil.com/")
+    t.escribe("\x07", 1)
+    t.escribe("\x11")
+    comprueba(t.termina() == 0, "escribir, guardar y salir")
+    try:
+        with open(nuevo, encoding="utf-8") as f:
+            texto = f.read()
+    except OSError:
+        texto = None
+    comprueba(texto == "hola isi\nvisita http://evil.com/", "contenido guardado")
+
+    cifrado = os.path.join(tmp, "cifrado.isi")
+    base = os.path.dirname(os.path.abspath(__file__))
+    shutil.copy(os.path.join(base, "..", "..", "pruebas", "cifrado-1.0.0.isi"), cifrado)
+    t = Terminal(cifrado)
+    t.lee(1)
+    t.escribe(CLAVE + "\r")
+    comprueba(t.espera("ñandú"), "abrir fichero cifrado con isi 1.0.0")
+    t.escribe("\x11")
+    comprueba(t.termina() == 0, "salir tras descifrar")
+finally:
+    shutil.rmtree(tmp)
+
+sys.exit(1 if fallos else 0)

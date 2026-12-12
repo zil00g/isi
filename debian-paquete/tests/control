@@ -1,0 +1,6 @@
+Tests: interfaz
+Depends: isi, python3
+
+Test-Command: make check MONOCYPHER=sistema
+Depends: build-essential, libmonocypher4-dev, pkgconf
+Restrictions: allow-stderr
