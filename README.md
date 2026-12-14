@@ -37,7 +37,7 @@ Está escrito en C y con un par de años a sus espaldas se fue transformando en 
 
 ## Instalación
 
-Se descarga el `.deb` correspondiente al equipo desde la página de [versiones](https://github.com/zil00g/isi/releases):
+Se descarga el paquete correspondiente al equipo desde la página de [versiones](https://github.com/zil00g/isi/releases):
 
 | Paquete | Para |
 |---|---|
@@ -45,6 +45,7 @@ Se descarga el `.deb` correspondiente al equipo desde la página de [versiones](
 | `isi_1.1.1_i386.deb` | PC antiguos de 32 bits |
 | `isi_1.1.1_arm64.deb` | Raspberry Pi 3, 4 y 5 con sistema de 64 bits |
 | `isi_1.1.1_armhf.deb` | Raspberry Pi con Raspberry Pi OS de 32 bits |
+| `isi-1.1.1-1-x86_64.pkg.tar.zst` | Arch Linux en PC de 64 bits |
 
 Desde la carpeta de descarga se ejecuta:
 
@@ -64,13 +65,13 @@ Es un binario estático, no usa las bibliotecas del sistema y por eso no depende
 
 Al instalar el paquete, isi queda disponible como alternativa de `editor` con prioridad baja, así que no cambia el que ya se tenga. Para elegirlo se usa `sudo update-alternatives --config editor`.
 
-En Arch Linux se descarga `isi-1.1.1-1-x86_64.pkg.tar.zst` de la misma página y desde la carpeta de descarga se ejecuta:
+En Arch Linux, desde la carpeta de descarga se ejecuta:
 
 ```sh
 sudo pacman -U isi-1.1.1-1-x86_64.pkg.tar.zst
 ```
 
-Para desinstalarlo se usa `sudo pacman -R isi`. Este paquete es solo para equipos de 64 bits.
+Para desinstalarlo se usa `sudo pacman -R isi`. En Arch para Raspberry o de 32 bits se usa el `.tar.gz` del equipo.
 
 ## Primeros pasos
 

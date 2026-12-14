@@ -39,7 +39,7 @@ It is written in C, and over a couple of years it turned into a fast tool meant 
 
 ## Install
 
-Download the `.deb` for your machine from the [releases](https://github.com/zil00g/isi/releases) page:
+Download the package for your machine from the [releases](https://github.com/zil00g/isi/releases) page:
 
 | Package | For |
 |---|---|
@@ -47,6 +47,7 @@ Download the `.deb` for your machine from the [releases](https://github.com/zil0
 | `isi_1.1.1_i386.deb` | Old 32-bit PCs |
 | `isi_1.1.1_arm64.deb` | Raspberry Pi 3, 4 and 5 with a 64-bit system |
 | `isi_1.1.1_armhf.deb` | Raspberry Pi with 32-bit Raspberry Pi OS |
+| `isi-1.1.1-1-x86_64.pkg.tar.zst` | Arch Linux on 64-bit PCs |
 
 From the download folder run:
 
@@ -66,13 +67,13 @@ It is a static binary. It does not use the system libraries, so it does not depe
 
 When the package is installed, isi becomes an alternative for `editor` with low priority, so it does not replace the one you already have. To choose it use `sudo update-alternatives --config editor`.
 
-On Arch Linux download `isi-1.1.1-1-x86_64.pkg.tar.zst` from the same page and from the download folder run:
+On Arch Linux, from the download folder run:
 
 ```sh
 sudo pacman -U isi-1.1.1-1-x86_64.pkg.tar.zst
 ```
 
-To uninstall it use `sudo pacman -R isi`. This package is only for 64-bit computers.
+To uninstall it use `sudo pacman -R isi`. On Arch for Raspberry Pi or 32-bit, use the `.tar.gz` for your machine.
 
 ## Getting started
 
